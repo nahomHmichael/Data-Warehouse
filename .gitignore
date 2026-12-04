@@ -5,3 +5,4 @@ __pycache__
 .env
 /dbt/traffic_dbt/target/
 /dbt/traffic_dbt/logs/
+/dbt/.user.yml
