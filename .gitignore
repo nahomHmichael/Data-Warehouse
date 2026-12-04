@@ -6,3 +6,4 @@ __pycache__
 /dbt/traffic_dbt/target/
 /dbt/traffic_dbt/logs/
 /dbt/.user.yml
+/traffic-report.html

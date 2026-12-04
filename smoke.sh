@@ -7,6 +7,7 @@ for attempt in $(seq 1 60); do
     fi
     sleep 2
 done
+docker compose exec -T airflow airflow dags unpause traffic_elt
 for run in 1 2; do
     run_id="smoke-$(date +%s)-${run}"
     docker compose exec -T airflow airflow dags trigger traffic_elt --run-id "$run_id"

@@ -143,6 +143,7 @@ Airflow metadata lives in a separate PostgreSQL service.
 ```bash
 docker compose up --build -d
 docker compose logs airflow
+docker compose exec airflow airflow dags unpause traffic_elt
 docker compose exec airflow airflow dags trigger traffic_elt
 docker compose exec airflow airflow dags list-runs -d traffic_elt
 docker compose exec warehouse psql -U traffic -d traffic -c 'SELECT count(*) FROM raw.trajectory_points'
@@ -154,9 +155,15 @@ back if an input row fails. dbt runs after the new snapshot commits, so a
 dbt error leaves the committed raw tables available for investigation.
 
 The Compose credentials are for the local demo. The warehouse services have
-no host port mappings. The existing Redash materials are historical; this
-quick start uses SQL and dbt for verification.
+no host port mappings. The existing Redash materials are historical. Generate a standalone HTML report from the sample models after the DAG succeeds.
 
 After Airflow is ready, run `bash smoke.sh` to submit two runs and verify
 their final state and warehouse counts. The PostgreSQL rollback test is
 opt-in with `TRAFFIC_TEST_DATABASE_URL` pointing to a disposable database.
+
+```bash
+docker compose exec -T warehouse psql -Xq -v ON_ERROR_STOP=1 -U traffic -d traffic < traffic_report.sql > traffic-report.html
+```
+
+Open `traffic-report.html` to inspect vehicle counts, observations, average
+vehicle speed, and average distance by vehicle type.
