@@ -1,0 +1,12 @@
+traffic_dbt:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('TRAFFIC_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('TRAFFIC_DB_PORT', '5432') | int }}"
+      user: "{{ env_var('TRAFFIC_DB_USER') }}"
+      password: "{{ env_var('TRAFFIC_DB_PASSWORD', '') }}"
+      dbname: "{{ env_var('TRAFFIC_DB_NAME', 'traffic') }}"
+      schema: analytics
+      threads: 2

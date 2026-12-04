@@ -1,0 +1,54 @@
+services:
+  warehouse:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: traffic
+      POSTGRES_USER: traffic
+      POSTGRES_PASSWORD: demo-warehouse
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traffic -d traffic"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - warehouse:/var/lib/postgresql/data
+  metadata:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: demo-metadata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - metadata:/var/lib/postgresql/data
+  airflow:
+    build:
+      context: ./airflow
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/traffic/airflow/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:demo-metadata@metadata/airflow
+      TRAFFIC_INPUT: /opt/traffic/data/sample.csv
+      TRAFFIC_DATABASE_URL: postgresql://traffic:demo-warehouse@warehouse/traffic
+      TRAFFIC_DB_HOST: warehouse
+      TRAFFIC_DB_USER: traffic
+      TRAFFIC_DB_PASSWORD: demo-warehouse
+      DBT_TARGET_PATH: /tmp/dbt-target
+      DBT_LOG_PATH: /tmp/dbt-logs
+    depends_on:
+      warehouse:
+        condition: service_healthy
+      metadata:
+        condition: service_healthy
+    volumes:
+      - .:/opt/traffic:ro
+    ports:
+      - '127.0.0.1:8080:8080'
+volumes:
+  warehouse:
+  metadata:

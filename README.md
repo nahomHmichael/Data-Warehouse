@@ -132,3 +132,27 @@ Nahom Habtemichael - nahomhabtemichael@gmail.com
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://www.linkedin.com/in/nahom-habtemichael-5b3aa3231
 [product-screenshot]: images/architecture.png
+
+## Reproducible traffic ELT demo
+
+The checked-in sample is synthetic. Each line holds one vehicle and one or
+more trajectory points. A single Airflow DAG loads a complete sample into a
+dedicated PostgreSQL warehouse, then runs dbt models and data checks.
+Airflow metadata lives in a separate PostgreSQL service.
+
+```bash
+docker compose up --build -d
+docker compose logs airflow
+docker compose exec airflow airflow dags trigger traffic_elt
+docker compose exec airflow airflow dags list-runs -d traffic_elt
+docker compose exec warehouse psql -U traffic -d traffic -c 'SELECT count(*) FROM raw.trajectory_points'
+```
+
+The result should be four points across three vehicles. Triggering the DAG
+again should give the same counts. PostgreSQL rolls the snapshot replacement
+back if an input row fails. dbt runs after the new snapshot commits, so a
+dbt error leaves the committed raw tables available for investigation.
+
+The Compose credentials are for the local demo. The warehouse services have
+no host port mappings. The existing Redash materials are historical; this
+quick start uses SQL and dbt for verification.

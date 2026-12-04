@@ -1,3 +1,3 @@
-select type , AVG(traveled_d) as dist_avg
-from {{ ref('feature') }}
-Group by type
+select vehicle_type as type, avg(distance) as dist_avg
+from {{ source('raw', 'vehicles') }}
+group by vehicle_type

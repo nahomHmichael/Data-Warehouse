@@ -2,3 +2,6 @@
 redash.env
 __pycache__
 /airflow/logs/
+.env
+/dbt/traffic_dbt/target/
+/dbt/traffic_dbt/logs/

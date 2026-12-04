@@ -1,0 +1,29 @@
+name: Warehouse checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    services:
+      warehouse:
+        image: postgres:16
+        env:
+          POSTGRES_DB: traffic
+          POSTGRES_USER: traffic
+          POSTGRES_PASSWORD: demo
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U traffic -d traffic" --health-interval 3s --health-timeout 3s --health-retries 10
+    env:
+      TRAFFIC_TEST_DATABASE_URL: postgresql://traffic:demo@localhost:5432/traffic
+      TRAFFIC_DB_USER: traffic
+      TRAFFIC_DB_PASSWORD: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'psycopg[binary]==3.2.9' 'dbt-postgres==1.9.1'
+      - run: python -m unittest -v
+      - run: dbt build --project-dir dbt/traffic_dbt --profiles-dir dbt
+      - run: docker compose config --quiet
