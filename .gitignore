@@ -1,4 +1,4 @@
 /postgres-data
 redash.env
 __pycache__
-n/airflow/logs/n
+/airflow/logs/
