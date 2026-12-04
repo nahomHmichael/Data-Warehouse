@@ -13,10 +13,10 @@ with DAG(
 ) as dag:
     load = BashOperator(
         task_id="load_snapshot",
-        bash_command='python /opt/traffic/warehouse_load.py "$TRAFFIC_INPUT"',
+        bash_command='/home/airflow/traffic-venv/bin/python /opt/traffic/warehouse_load.py "$TRAFFIC_INPUT"',
     )
     build = BashOperator(
         task_id="build_warehouse",
-        bash_command="dbt build --project-dir /opt/traffic/dbt/traffic_dbt --profiles-dir /opt/traffic/dbt",
+        bash_command="/home/airflow/traffic-venv/bin/dbt build --project-dir /opt/traffic/dbt/traffic_dbt --profiles-dir /opt/traffic/dbt",
     )
     load >> build
