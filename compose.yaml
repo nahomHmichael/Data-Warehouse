@@ -27,7 +27,8 @@ services:
       - metadata:/var/lib/postgresql/data
   airflow:
     build:
-      context: ./airflow
+      context: .
+      dockerfile: airflow/Dockerfile
     command: standalone
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
@@ -45,8 +46,6 @@ services:
         condition: service_healthy
       metadata:
         condition: service_healthy
-    volumes:
-      - .:/opt/traffic:ro
     ports:
       - '127.0.0.1:8080:8080'
 volumes:

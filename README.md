@@ -156,3 +156,7 @@ dbt error leaves the committed raw tables available for investigation.
 The Compose credentials are for the local demo. The warehouse services have
 no host port mappings. The existing Redash materials are historical; this
 quick start uses SQL and dbt for verification.
+
+After Airflow is ready, run `bash smoke.sh` to submit two runs and verify
+their final state and warehouse counts. The PostgreSQL rollback test is
+opt-in with `TRAFFIC_TEST_DATABASE_URL` pointing to a disposable database.

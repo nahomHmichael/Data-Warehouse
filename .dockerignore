@@ -1,0 +1,15 @@
+**
+!warehouse_load.py
+!trajectory.py
+!airflow/
+!airflow/Dockerfile
+!airflow/dags/
+!airflow/dags/traffic_elt.py
+!dbt/
+!dbt/profiles.yml
+!dbt/traffic_dbt/
+!dbt/traffic_dbt/dbt_project.yml
+!dbt/traffic_dbt/models/
+!dbt/traffic_dbt/models/**
+!data/
+!data/sample.csv
