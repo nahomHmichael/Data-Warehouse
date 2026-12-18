@@ -2,9 +2,13 @@ name: Warehouse checks
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   snapshot:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       warehouse:
         image: postgres:16
@@ -27,3 +31,10 @@ jobs:
       - run: python -m unittest -v
       - run: dbt build --project-dir dbt/traffic_dbt --profiles-dir dbt
       - run: docker compose config --quiet
+      - name: Save verified demo output
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-demo
+          path: dbt/traffic_dbt/target/run_results.json
+          if-no-files-found: error
+          retention-days: 7
